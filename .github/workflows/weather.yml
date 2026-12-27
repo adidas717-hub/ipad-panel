@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 \
-            'https://api.open-meteo.com/v1/forecast?latitude=61.0042&longitude=69.0019&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FYekaterinburg&forecast_days=5' \
+            'https://api.open-meteo.com/v1/forecast?latitude=61.0042&longitude=69.0019&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FYekaterinburg&forecast_days=5' \
             -o /tmp/forecast.json
 
           if curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 35 \
@@ -62,7 +62,7 @@ jobs:
           else:
               current={'temperature_2m':None,'apparent_temperature':None,'relative_humidity_2m':None,'wind_speed_10m':None,'weather_code':None}
               source='unavailable'
-          out={'latitude':61.0042,'longitude':69.0019,'timezone':'Asia/Yekaterinburg','generated_at':datetime.now(timezone.utc).isoformat(),'max_age_minutes':35,'source_current':source,'source_forecast':'open-meteo','current':current,'daily':forecast.get('daily',{})}
+          out={'latitude':61.0042,'longitude':69.0019,'timezone':'Asia/Yekaterinburg','generated_at':datetime.now(timezone.utc).isoformat(),'max_age_minutes':35,'source_current':source,'source_forecast':'open-meteo','current':current,'daily':forecast.get('daily',{}),'hourly':forecast.get('hourly',{})}
           with open('weather.json','w',encoding='utf-8') as f: json.dump(out,f,ensure_ascii=False,separators=(',',':'))
           print('source_current=',source,'temperature=',current['temperature_2m'])
           PY
